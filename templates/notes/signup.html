@@ -1,0 +1,36 @@
+﻿{% extends 'notes/base.html' %}
+
+{% block title %}Sign Up - Notes App{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+  <h2>Sign Up</h2>
+  <form method="post">
+    {% csrf_token %} {{ form.as_p }}
+    <div class="password-requirements">
+      <h4>Password Requirements:</h4>
+      <ul>
+        <li>At least 8 characters long</li>
+        <li>Not entirely numeric</li>
+        <li>Not too similar to your username</li>
+        <li>Not a commonly used password</li>
+      </ul>
+    </div>
+    <button
+      type="submit"
+      class="btn btn-success btn-full"
+      style="margin-top: 1.5rem"
+    >
+      Create Your Account
+    </button>
+  </form>
+  <p class="text-center mt-1" style="color: #94a3b8">
+    Already have an account?
+    <a
+      href="{% url 'login' %}"
+      style="color: #0ea5e9; font-weight: 600; text-decoration: none"
+      >Login here</a
+    >
+  </p>
+</div>
+{% endblock %}

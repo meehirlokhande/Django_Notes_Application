@@ -1,0 +1,80 @@
+{% extends 'notes/base.html' %}
+
+{% block title %}My Notes - Notes App{% endblock %}
+
+{% block content %}
+<div class="notes-header">
+    <h2>✨ My Notes</h2>
+    <a href="{% url 'note_create' %}" class="btn btn-success">+ Create New Note</a>
+</div>
+
+<!-- Search and Filter Section -->
+<div class="search-filter-section" style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); padding: 1.5rem 2rem; border-radius: 20px; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15); margin-bottom: 2rem;">
+    <form method="get" action="{% url 'note_list' %}" style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;">
+        <div style="flex: 1; min-width: 250px;">
+            <input type="text" name="search" placeholder="🔍 Search notes by title, content, or tags..." 
+                   value="{{ search_query }}" 
+                   style="width: 100%; padding: 0.9rem 1rem; border: 2px solid #e2e8f0; border-radius: 12px; font-size: 1rem; background: #f8fafc;">
+        </div>
+        <div style="min-width: 200px;">
+            <select name="tag" style="width: 100%; padding: 0.9rem 1rem; border: 2px solid #e2e8f0; border-radius: 12px; font-size: 1rem; background: #f8fafc;">
+                <option value="">🏷️ All Tags</option>
+                {% for tag in all_tags %}
+                <option value="{{ tag.name }}" {% if tag.name == tag_filter %}selected{% endif %}>{{ tag.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button type="submit" class="btn btn-primary">Search</button>
+        {% if search_query or tag_filter %}
+        <a href="{% url 'note_list' %}" class="btn btn-secondary">Clear</a>
+        {% endif %}
+    </form>
+    {% if search_query or tag_filter %}
+    <div style="margin-top: 1rem; color: #64748b; font-size: 0.95rem;">
+        {% if search_query %}<strong>Searching for:</strong> "{{ search_query }}" {% endif %}
+        {% if tag_filter %}<strong>Tag:</strong> {{ tag_filter }}{% endif %}
+    </div>
+    {% endif %}
+</div>
+
+{% if notes %}
+<div class="notes-grid">
+    {% for note in notes %}
+    <div class="note-card">
+        <h3>{{ note.title }}</h3>
+        <div style="color: #64748b; margin-bottom: 1rem; line-height: 1.7;">
+            {{ note.content|truncatewords_html:30|safe }}
+        </div>
+        
+        {% if note.tags.all %}
+        <div class="note-tags" style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem;">
+            {% for tag in note.tags.all %}
+            <span style="background: {{ tag.color }}22; color: {{ tag.color }}; padding: 0.3rem 0.8rem; border-radius: 20px; font-size: 0.85rem; font-weight: 600; border: 1px solid {{ tag.color }}44;">
+                {{ tag.name }}
+            </span>
+            {% endfor %}
+        </div>
+        {% endif %}
+        
+        <div class="note-meta">
+            {{ note.updated_at|date:"M d, Y - h:i A" }}
+        </div>
+        <div class="note-actions">
+            <a href="{% url 'note_update' note.pk %}" class="btn btn-primary">Edit</a>
+            <a href="{% url 'note_delete' note.pk %}" class="btn btn-danger">Delete</a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <div style="font-size: 4rem; margin-bottom: 1rem;">📝</div>
+    <h3>{% if search_query or tag_filter %}No notes found{% else %}No notes yet!{% endif %}</h3>
+    <p>{% if search_query or tag_filter %}Try adjusting your search or filters.{% else %}Start creating your first note to get organized and productive.{% endif %}</p>
+    <a href="{% if search_query or tag_filter %}{% url 'note_list' %}{% else %}{% url 'note_create' %}{% endif %}" class="btn btn-success" style="margin-top: 1rem;">
+        {% if search_query or tag_filter %}Clear Filters{% else %}Create Your First Note{% endif %}
+    </a>
+</div>
+{% endif %}
+{% endblock %}
+

@@ -1,0 +1,99 @@
+{% extends 'notes/base.html' %}
+
+{% block title %}{{ form_title }} - Notes App{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <h2>{{ form_title }}</h2>
+    <form method="post" id="noteForm">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="title">Note Title</label>
+            <input type="text" id="title" name="title" value="{{ note.title|default:'' }}" placeholder="Enter a descriptive title..." required>
+        </div>
+        
+        <div class="form-group">
+            <label for="content">Note Content (Rich Text)</label>
+            <!-- Quill Editor Container -->
+            <div id="editor" style="min-height: 250px; background: white; border-radius: 8px;">{{ note.content|default:''|safe }}</div>
+            <input type="hidden" name="content" id="content">
+        </div>
+        
+        <div class="form-group">
+            <label>Tags (Select existing or create new)</label>
+            <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; padding: 1rem; background: #f8fafc; border-radius: 12px; border: 2px solid #e2e8f0; margin-bottom: 0.5rem;">
+                {% if all_tags %}
+                    {% for tag in all_tags %}
+                    <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; background: white; padding: 0.5rem 1rem; border-radius: 8px; border: 2px solid #e2e8f0; transition: all 0.3s;">
+                        <input type="checkbox" name="tags" value="{{ tag.id }}" 
+                               {% if note_tags and tag in note_tags %}checked{% endif %} 
+                               style="cursor: pointer;">
+                        <span style="color: {{ tag.color }}; font-weight: 600;">{{ tag.name }}</span>
+                    </label>
+                    {% endfor %}
+                {% else %}
+                    <span style="color: #94a3b8;">No tags yet. Create some below!</span>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label for="new_tags">Create New Tags (comma-separated)</label>
+            <input type="text" id="new_tags" name="new_tags" placeholder="e.g., Work, Personal, Important" 
+                   style=" color: black; width: 100%; padding: 0.9rem 1rem; border: 2px solid #e2e8f0; border-radius: 12px; font-size: 1rem;  background: #f8fafc;">
+            <small style="color: #64748b; font-size: 0.85rem; display: block; margin-top: 0.5rem;">
+                Separate multiple tags with commas
+            </small>
+        </div>
+        
+        <div class="form-actions">
+            <button type="submit" class="btn btn-success">💾 Save Note</button>
+            <a href="{% url 'note_list' %}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<script>
+// Initialize Quill editor
+var quill = new Quill('#editor', {
+    theme: 'snow',
+    modules: {
+        toolbar: [
+            [{ 'header': [1, 2, 3, false] }],
+            ['bold', 'italic', 'underline', 'strike'],
+            [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+            [{ 'color': [] }, { 'background': [] }],
+            [{ 'align': [] }],
+            ['link', 'blockquote', 'code-block'],
+            ['clean']
+        ]
+    },
+    placeholder: 'Write your note content here...'
+});
+
+// Submit form - copy Quill content to hidden field
+document.getElementById('noteForm').addEventListener('submit', function(e) {
+    var content = document.querySelector('#content');
+    content.value = quill.root.innerHTML;
+});
+
+// Add style to selected checkboxes
+document.querySelectorAll('input[type="checkbox"]').forEach(function(checkbox) {
+    checkbox.addEventListener('change', function() {
+        if (this.checked) {
+            this.parentElement.style.borderColor = '#6366f1';
+            this.parentElement.style.background = 'rgba(99, 102, 241, 0.05)';
+        } else {
+            this.parentElement.style.borderColor = '#e2e8f0';
+            this.parentElement.style.background = 'white';
+        }
+    });
+    // Initialize style for pre-checked boxes
+    if (checkbox.checked) {
+        checkbox.parentElement.style.borderColor = '#6366f1';
+        checkbox.parentElement.style.background = 'rgba(99, 102, 241, 0.05)';
+    }
+});
+</script>
+{% endblock %}
+

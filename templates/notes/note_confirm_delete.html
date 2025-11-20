@@ -1,0 +1,20 @@
+{% extends 'notes/base.html' %}
+
+{% block title %}Delete Note - Notes App{% endblock %}
+
+{% block content %}
+<div class="delete-container">
+    <div style="font-size: 3rem; text-align: center; margin-bottom: 1rem;">⚠️</div>
+    <h2 style="text-align: center;">Delete Note?</h2>
+    <p>Are you sure you want to delete <strong>"{{ note.title }}"</strong>?</p>
+    <p style="color: #dc2626; font-weight: 500;">This action cannot be undone and the note will be permanently removed.</p>
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-actions">
+            <button type="submit" class="btn btn-danger">Yes, Delete It</button>
+            <a href="{% url 'note_list' %}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
